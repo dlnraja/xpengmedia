@@ -28,3 +28,8 @@ test-xtream.ps1
 test-*.ps1
 *-credentials.*
 *-password.*
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
