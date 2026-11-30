@@ -92,6 +92,7 @@ export const EditablePlatformCard: React.FC<EditablePlatformCardProps> = ({
             target="_blank"
             rel="noreferrer"
             onClick={handleCardClick}
+            data-launch-menu="off"
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
             onMouseDown={handleMouseDown}
@@ -99,14 +100,14 @@ export const EditablePlatformCard: React.FC<EditablePlatformCardProps> = ({
             onMouseLeave={handleMouseUp}
             whileHover={!showRemove ? { scale: 1.05 } : {}}
             whileTap={!showRemove ? { scale: 0.95 } : {}}
-            className={`group relative flex flex-col items-center gap-1.5 rounded-xl border border-slate-200/70 bg-white/80 p-2.5 shadow-sm backdrop-blur-xl transition-all dark:border-slate-800 dark:bg-slate-900/70 landscape:gap-2 landscape:p-3 md:gap-3 md:rounded-2xl md:p-4 ${
+            className={`group relative flex flex-col items-center gap-1.5 rounded-xl border border-slate-200/70 bg-white/80 p-2.5 shadow-sm backdrop-blur-xl transition-all dark:border-slate-800 dark:bg-slate-900/70 phone-land:gap-2 phone-land:p-3 md:gap-3 md:rounded-2xl md:p-4 ${
               showRemove
                 ? 'border-red-300 dark:border-red-500'
                 : 'hover:border-cyan-300 hover:shadow-md dark:hover:border-cyan-500'
             }`}
           >
             <PlatformIcon icon={platform.icon} name={platform.name} size="md" />
-            <h3 className="text-[10px] font-semibold text-center text-slate-800 dark:text-white line-clamp-2 landscape:text-xs md:text-sm">
+            <h3 className="text-[10px] font-semibold text-center text-slate-800 dark:text-white line-clamp-2 phone-land:text-xs md:text-sm">
               {platform.name}
             </h3>
             {!showRemove && (

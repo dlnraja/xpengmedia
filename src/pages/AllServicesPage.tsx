@@ -153,7 +153,7 @@ export const AllServicesPage: React.FC = () => {
             {t('noServicesForRegion')}
           </p>
         ) : layout === 'grid' ? (
-          <div className="grid grid-cols-5 gap-1.5 landscape:grid-cols-8 landscape:gap-2 md:grid-cols-6 md:gap-3 lg:grid-cols-8">
+          <div className="grid grid-cols-5 gap-1.5 phone-land:grid-cols-8 phone-land:gap-2 md:grid-cols-6 md:gap-3 lg:grid-cols-8">
             {visiblePlatforms.map((platform) => (
               <EditablePlatformCard key={platform.id} platform={platform} isEditable={false} />
             ))}

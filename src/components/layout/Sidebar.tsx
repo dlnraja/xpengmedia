@@ -10,6 +10,8 @@ import {
   MapPinIcon,
   SparklesIcon,
   Squares2X2Icon,
+  TvIcon,
+  ShieldCheckIcon,
 } from '@heroicons/react/24/outline';
 
 type NavItem = {
@@ -26,6 +28,8 @@ const navItems: NavItem[] = [
   { id: 'charging', icon: <MapPinIcon className="h-6 w-6" />, path: '/charging' },
   { id: 'allServices', icon: <Squares2X2Icon className="h-6 w-6" />, path: '/all-services' },
   { id: 'others', icon: <SparklesIcon className="h-6 w-6" />, path: '/other-services' },
+  { id: 'navIptv', icon: <TvIcon className="h-6 w-6" />, path: '/iptv' },
+  { id: 'navCompat', icon: <ShieldCheckIcon className="h-6 w-6" />, path: '/compat' },
   { id: 'settings', icon: <Cog6ToothIcon className="h-6 w-6" />, path: '/settings' },
 ];
 
@@ -41,19 +45,27 @@ export const Sidebar: React.FC = () => {
               <NavLink
                 to={item.path}
                 className={({ isActive }) =>
-                  `group flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all duration-200 ${
+                  `group flex min-h-[56px] items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all duration-200 ${
                     isActive
                       ? 'bg-slate-900 text-white shadow-lg ring-1 ring-slate-900/20 dark:bg-white dark:text-slate-900'
                       : 'text-slate-600 hover:bg-white hover:shadow dark:text-slate-300 dark:hover:bg-slate-800/70'
                   }`
                 }
               >
-                <span
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900/5 text-slate-700 transition group-hover:scale-105 dark:bg-white/10 dark:text-slate-100"
-                >
-                  {item.icon}
-                </span>
-                <span>{t(item.id)}</span>
+                {({ isActive }) => (
+                  <>
+                    <span
+                      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl transition group-hover:scale-105 ${
+                        isActive
+                          ? 'bg-white/15 text-white dark:bg-slate-900/10 dark:text-slate-900'
+                          : 'bg-slate-900/5 text-slate-700 dark:bg-white/10 dark:text-slate-100'
+                      }`}
+                    >
+                      {item.icon}
+                    </span>
+                    <span>{t(item.id)}</span>
+                  </>
+                )}
               </NavLink>
             </li>
           ))}

@@ -143,6 +143,11 @@ module.exports = {
     require('@tailwindcss/typography'),
     require('@tailwindcss/forms'),
     require('@tailwindcss/aspect-ratio'),
+    // Compact layout for phones held sideways only. Car displays are landscape
+    // too but tall enough, so they keep the regular (larger) md/lg sizes.
+    function ({ addVariant }) {
+      addVariant('phone-land', '@media (orientation: landscape) and (max-height: 540px)');
+    },
   ],
   variants: {
     extend: {

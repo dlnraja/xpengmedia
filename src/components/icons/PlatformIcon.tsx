@@ -35,6 +35,14 @@ export const PlatformIcon: React.FC<PlatformIconProps> = ({
   };
 
   // Détecter si c'est une URL (logo) ou un emoji
+  // local icons ("/icons/x.svg") must be served under the site base path (/xpengmedia/ on GitHub Pages)
+  const src =
+    icon.startsWith('/') && !icon.startsWith('//') && !icon.startsWith(import.meta.env.BASE_URL)
+      ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${icon}`
+      : icon.startsWith('icons/')
+        ? `${import.meta.env.BASE_URL}${icon}`
+        : icon;
+
   const isUrl =
     icon.startsWith('http') ||
     icon.startsWith('/') ||
@@ -63,7 +71,7 @@ export const PlatformIcon: React.FC<PlatformIconProps> = ({
       {isUrl ? (
         // Logo réel EN COULEUR avec fond transparent
         <img 
-          src={icon} 
+          src={src} 
           alt={name || 'Service logo'} 
           className={`
             ${imageSize[size]} 
