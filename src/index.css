@@ -162,3 +162,55 @@
     animation: xpeng-scan 3s ease-in-out infinite;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   In-car touch and readability
+   --------------------------------------------------------------------------- */
+
+/* Larger base size on wide car displays; everything in rem scales with it. */
+@media (min-width: 1600px) and (min-height: 700px) {
+  html { font-size: 17px; }
+}
+@media (min-width: 2300px) and (min-height: 1200px) {
+  html { font-size: 20px; }
+}
+/* User text size (Settings) */
+html[data-text-scale='large'] { font-size: 112.5%; }
+html[data-text-scale='xlarge'] { font-size: 125%; }
+@media (min-width: 1600px) and (min-height: 700px) {
+  html[data-text-scale='large'] { font-size: 19px; }
+  html[data-text-scale='xlarge'] { font-size: 21px; }
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+/* no double-tap zoom delay on buttons and links */
+a, button, [role='button'], input, select, label, summary { touch-action: manipulation; }
+
+/* Clear focus ring for D-pad / steering-wheel / keyboard navigation */
+:focus-visible {
+  outline: 4px solid rgb(34 211 238) !important;
+  outline-offset: 3px;
+  border-radius: 0.75rem;
+}
+
+/* Touch screens have no hover: show what would otherwise appear on hover. */
+@media (hover: none) {
+  .group .group-hover\:opacity-100 { opacity: 1; }
+}
+
+/* High contrast (Settings, or system "increase contrast") */
+html.hc body { background-image: none !important; background-color: #fff; color: #000; }
+html.hc.dark body { background-color: #000; color: #fff; }
+html.hc .text-slate-500, html.hc .text-slate-600, html.hc .text-gray-500, html.hc .text-gray-600 { color: #1e293b !important; }
+html.hc.dark .text-slate-300, html.hc.dark .text-slate-400, html.hc.dark .text-slate-500, html.hc.dark .text-gray-400 { color: #e2e8f0 !important; }
+html.hc [class*='backdrop-blur'] { backdrop-filter: none !important; }
+html.hc [class*='bg-white\/'] { background-color: #fff !important; }
+html.hc.dark [class*='bg-slate-900\/'], html.hc.dark [class*='bg-slate-950\/'], html.hc.dark [class*='bg-slate-800\/'] { background-color: #000 !important; }
+html.hc a, html.hc button { border-color: currentColor; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
