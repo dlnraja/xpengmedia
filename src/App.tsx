@@ -1,5 +1,7 @@
 import { useTheme } from './context/ThemeContext';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense, useCallback } from 'react';
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useSpatialNavigation } from './hooks/useCarInput';
 import { HomePage } from './pages/HomePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { Navbar } from './components/layout/Navbar';
@@ -13,8 +15,25 @@ import GamesPage from './pages/GamesPage';
 import ChargingPage from './pages/ChargingPage';
 import OtherServicesPage from './pages/OtherServicesPage';
 
+// heavier pages are loaded on demand to keep the first load fast
+const IptvPage = lazy(() => import('./pages/IptvPage'));
+const CompatPage = lazy(() => import('./pages/CompatPage'));
+
 export default function App() {
   const { theme } = useTheme();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Escape / Back key: close an open sheet first, otherwise go back
+  const onBack = useCallback(() => {
+    const trap = document.querySelector<HTMLElement>('[data-focus-trap="true"]');
+    if (trap) {
+      trap.parentElement?.click();
+      return;
+    }
+    if (location.pathname !== '/') navigate(-1);
+  }, [location.pathname, navigate]);
+  useSpatialNavigation(onBack);
 
   return (
     <div
@@ -38,6 +57,8 @@ export default function App() {
                 <Route path="/all-services" element={<AllServicesPage />} />
                 <Route path="/categories" element={<CategoriesPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/iptv" element={<Suspense fallback={null}><IptvPage /></Suspense>} />
+                <Route path="/compat" element={<Suspense fallback={null}><CompatPage /></Suspense>} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </div>

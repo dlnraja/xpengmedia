@@ -181,7 +181,12 @@ export function parseM3U(text: string, baseUrl?: string): ParsedPlaylist {
     entries.push({
       ...meta,
       group: meta.group || pendingGroup,
-      source: { url, label: meta.name, ...vlc },
+      source: {
+        url,
+        label: meta.name,
+        userAgent: vlc.userAgent ?? (meta.attrs['http-user-agent'] || undefined),
+        referrer: vlc.referrer ?? (meta.attrs['http-referrer'] || meta.attrs['http-referer'] || undefined),
+      },
     });
     pending = null;
     pendingGroup = undefined;
