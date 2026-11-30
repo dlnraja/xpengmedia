@@ -14,7 +14,7 @@
 
 ---
 
-### 214 services • 10 langues • 20 régions • Mode clair/sombre • 100% responsive
+### 214 services • 12 langues • 20 régions • IPTV/M3U • PWA • Mode clair/sombre • 100% responsive
 
 ![XPENG Media Hub](https://img.shields.io/badge/Status-Production-brightgreen?style=flat-square)
 ![Version](https://img.shields.io/badge/Version-2.1.0-blue?style=flat-square)
@@ -37,6 +37,76 @@ Inspirée de l'interface **XPENG XOS**, cette application offre une expérience 
 - ✅ **Adaptabilité** : Contenu adapté à votre région
 - ✅ **Performance** : Chargement ultra-rapide
 - ✅ **Élégance** : Design moderne et cohérent XPENG
+
+---
+
+## 🚘 In-car streaming, IPTV & compatibility
+
+> 🇫🇷 Résumé : lecteur M3U/IPTV avec bascule automatique entre sources, ouverture intelligente des services (lecteur officiel intégré, onglet, site mobile, appli, QR code vers le téléphone), page de diagnostic Widevine/DRM, interface tactile et clavier/volant adaptée à la voiture, installation en appli (PWA). Aucun contournement de DRM ni de protections des sites.
+
+### What works where (and why)
+
+Netflix, Disney+, Prime Video, Max, Apple TV+, Canal+ and similar services:
+
+- **refuse to be shown inside another site** (`X-Frame-Options` / CSP `frame-ancestors`), so no web page can embed them in an iframe or webview;
+- **need Widevine DRM** (EME) in the browser to play. Without Widevine they open but will not play. With Widevine L3 (software) some limit quality to SD/720p; L1 (hardware) gives HD and above;
+- decide themselves which browsers they support.
+
+This hub does **not** try to get around any of that: no header-stripping proxy, no DRM circumvention, no user-agent spoofing. Instead it opens each service the best legal way and tells you clearly when the car browser lacks what the service needs.
+
+| Service | Inside the hub | DRM |
+|---|---|---|
+| YouTube | Videos and playlists via the official embed player (youtube-nocookie) | none (paid movies: Widevine) |
+| Twitch | Channels and VODs via the official player | none |
+| Dailymotion, Vimeo | Videos via the official embed player | none |
+| Spotify, Deezer, SoundCloud, Apple Music | Tracks/albums/playlists via official widgets | Spotify web player and Apple Music full playback: Widevine |
+| Netflix, Disney+, Prime Video, Max, Apple TV+, Paramount+, CANAL+, Molotov, Crunchyroll | Own page only (top-level) | Widevine |
+
+Open **Compatibility** (`#/compat`) in the car to see what *this* browser supports: Widevine / PlayReady / ClearKey with robustness level, codecs (H.264, HEVC, VP9, AV1, AAC, E-AC-3...), MSE, native HLS, fullscreen, Picture-in-Picture, Wake Lock, Media Session, Remote Playback (Cast), Presentation API, PWA support, touch and screen size. "Copy the report" gives a JSON dump to share in an issue.
+
+### Launch chain (fallbacks)
+
+Every external link goes through a launcher. A **tap** runs the chain automatically, a **long press** shows every option:
+
+1. **Official embed** when the service allows it (YouTube, Twitch, Dailymotion, Vimeo, Spotify, Deezer, SoundCloud, Apple Music). If the player does not load within 10 s, the next step runs.
+2. **This tab** (top-level navigation; safest in single-tab car browsers).
+3. **New tab** (if the browser blocks the pop-up, it falls back to this tab automatically). Can be made the default on the Compatibility page.
+4. **Mobile site** (e.g. m.youtube.com, m.twitch.tv).
+5. **Android app link** (`intent://...;package=...;S.browser_fallback_url=...`), useful when the car OS can open installed apps; it falls back to the website otherwise.
+6. **QR code hand-off**: scan with your phone, then use the service's own Cast / AirPlay button or screen mirroring if the car supports it. The QR code is generated locally (no third-party API).
+
+For Widevine services, the launcher first checks EME. If Widevine is missing it shows a warning with the options above instead of silently opening a page that will not play (can be disabled).
+
+### IPTV / M3U player (`#/iptv`)
+
+- Import a playlist **by link, file, paste, clipboard**, or from the phone: open `https://dlnraja.github.io/xpengmedia/#/iptv?src=<playlist URL>` (e.g. from a QR code), or share a link to the installed app.
+- Parser handles `#EXTM3U url-tvg/x-tvg-url`, `#EXTINF` attributes (`tvg-id`, `tvg-name`, `tvg-logo`, `group-title`, `http-user-agent`, `http-referrer`), `#EXTGRP`, `#EXTVLCOPT`, relative URLs, BOM/CRLF, commas inside quoted attributes.
+- **Multi-source channels**: entries with the same `tvg-id` (or the same name once "HD", "FHD", "(backup)"... are removed) are merged; the player fails over between them.
+- **Playback chain per source**: hls.js (MSE) → native HLS → plain `<video>`; bounded retries with backoff (1.5 s, 4 s), start timeout (15 s), stall detection (12 s), failing streams remembered for 30 min and tried last, mixed-content (`http://` stream on the `https://` site) and CORS detected with a clear message. When nothing works, links to open the stream in VLC / another player app.
+- Groups, favourites, search, long-press menu (favourite, copy link, retry), swipe left/right on the video to change channel, previous/next and next-source buttons, fullscreen, Picture-in-Picture, Cast (Remote Playback API), Media Session (car / steering-wheel media keys when the browser forwards them), `ChannelUp/Down` and media keys, screen Wake Lock while playing.
+- Playlists are stored in this browser only (large ones by URL). Nothing is uploaded.
+- **Free public channels**: optional one-tap import of the [iptv-org](https://github.com/iptv-org/iptv) country lists (Unlicense; links to streams that broadcasters make freely available). Nothing is bundled or auto-imported.
+- Optional **relay template** (`https://your-relay/?url={url}`) for your *own* streams whose server does not send CORS headers. Empty by default; no public proxy is used.
+- Only use playlists you are allowed to watch.
+
+The previous standalone player (`iptv-player.html`) is still available and now links to the new one.
+
+### Car-friendly UI
+
+- Touch targets of 48-64 px, spacing for taps in a moving car, repeated taps within 600 ms ignored, confirmation on destructive actions.
+- No hover-only controls on touch screens; long-press menus; swipe gestures.
+- **D-pad / steering-wheel / keyboard navigation**: arrow keys move focus spatially, Enter activates, Escape / Back closes sheets or goes back; large focus ring.
+- Day / night / automatic theme (follows `prefers-color-scheme`), high-contrast mode, three text sizes; larger base font on wide car displays (≥1600 px and ≥2300 px).
+- The compact "landscape" layout now only applies to phones held sideways (`max-height: 540px`); car displays get the full-size layout.
+- Safe-driving notice on video screens (informational, dismissible per session).
+- Fast first load: IPTV, Compatibility, launcher and hls.js load on demand; vendor chunks are cached separately.
+- **PWA**: manifest, icons, offline app shell (service worker only caches the hub itself, never streams or other sites), shortcuts, share target.
+
+### Testing on car screens (QA only)
+
+- `npm test` runs unit tests (M3U parser, launch plans, failover helpers, translations).
+- `npm run test:e2e` runs Playwright on car-sized profiles (`src/lib/deviceProfiles.ts`): XPENG 2.5K and 1080p (approx.), generic 720p, Tesla Model 3/Y and S/X (approx.), Android Automotive portrait and wide, phone. Profiles change viewport, pixel ratio and touch only; they never change the user agent. Screenshots land in `test-results/screens/` and are uploaded by the *Car screen E2E* workflow.
+- The Compatibility page has a **screen simulator** that previews the hub at those sizes in a same-origin frame.
 
 ---
 
