@@ -139,7 +139,8 @@ export function parseM3U(text: string, baseUrl?: string): ParsedPlaylist {
         tvgId: attrs['tvg-id'] || undefined,
         tvgName: attrs['tvg-name'] || undefined,
         logo: attrs['tvg-logo'] || attrs['logo'] || undefined,
-        group: attrs['group-title'] || undefined,
+        // iptv-org style "Animation;Kids": keep the first category as the group
+        group: attrs['group-title']?.split(';')[0]?.trim() || undefined,
       };
       continue;
     }
@@ -212,7 +213,8 @@ export function parseM3U(text: string, baseUrl?: string): ParsedPlaylist {
 export function groupEntries(entries: PlaylistEntry[]): Channel[] {
   const byKey = new Map<string, Channel>();
   for (const e of entries) {
-    const key = e.tvgId ? `id:${e.tvgId.toLowerCase()}` : `n:${normaliseName(e.tvgName || e.name) || e.source.url}`;
+    // "6ter.fr@SD" and "6ter.fr@HD" are feeds of one channel: merge them as sources
+    const key = e.tvgId ? `id:${e.tvgId.toLowerCase().replace(/@.*$/, '')}` : `n:${normaliseName(e.tvgName || e.name) || e.source.url}`;
     const existing = byKey.get(key);
     if (existing) {
       if (!existing.sources.some((s) => s.url === e.source.url)) existing.sources.push(e.source);

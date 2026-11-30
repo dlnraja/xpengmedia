@@ -82,6 +82,13 @@ describe('parseM3U', () => {
     expect(r.channels[0].sources).toHaveLength(2);
   });
 
+  it('merges iptv-org feeds (@SD/@HD) and keeps the first of several groups', () => {
+    const r = parseM3U('#EXTM3U\n#EXTINF:-1 tvg-id="six.fr@SD" group-title="Animation;Kids",Six\nhttp://a/sd\n#EXTINF:-1 tvg-id="six.fr@HD",Six HD\nhttp://a/hd\n');
+    expect(r.channels).toHaveLength(1);
+    expect(r.channels[0]?.sources).toHaveLength(2);
+    expect(r.channels[0]?.group).toBe('Animation');
+  });
+
   it('handles CRLF and BOM', () => {
     const r = parseM3U('\uFEFF#EXTM3U\r\n#EXTINF:-1,A\r\nhttp://a/1\r\n');
     expect(r.channels[0].name).toBe('A');
