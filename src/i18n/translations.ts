@@ -1,6 +1,8 @@
 // Complete UI translations for all supported languages
 // This file contains all static UI strings used throughout the application
 
+import { mediaTranslations } from './mediaTranslations';
+
 export type SupportedLanguage = 'en' | 'fr' | 'de' | 'es' | 'it' | 'nl' | 'sv' | 'no' | 'da' | 'zh' | 'ar' | 'he';
 
 export const translations: Record<SupportedLanguage, Record<string, string>> = {
@@ -2071,5 +2073,10 @@ export const translations: Record<SupportedLanguage, Record<string, string>> = {
     removeFromFavorites: 'הסר מהמועדפים',
   },
 };
+
+// IPTV, launcher, compatibility and display strings live in their own file
+for (const lang of Object.keys(translations) as SupportedLanguage[]) {
+  Object.assign(translations[lang], mediaTranslations[lang]);
+}
 
 export default translations;
